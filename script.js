@@ -115,15 +115,17 @@ function renderCards(cards, speech) {
 function readFilmography(text) {
   const entries = text.normalize("NFC").split(/\n+/).map((line) => {
     const parts = line.split(/\s*[—–:]\s*|\s+-\s+/);
-    return parts.length > 1 ? parts.slice(1).join(" ").trim() : line.trim();
-  }).filter(Boolean);
+    return parts.length > 1
+      ? { title: parts[0].trim(), description: parts.slice(1).join(" ").trim() }
+      : { title: "", description: line.trim() };
+  }).filter(({ description }) => description);
 
   const candidates = koreanOnly.checked ? roles.filter((role) => role.country === "KR") : roles;
   const ranked = candidates.map((role) => {
-    const matches = role.tags.map((tag) => ({ tag, entries: entries.filter((line) => line.includes(tag)).length }))
-      .filter(({ entries }) => entries)
-      .sort((a, b) => b.entries - a.entries);
-    return { role, matches, score: matches.reduce((sum, match) => sum + match.entries ** 2, 0) };
+    const matches = role.tags.map((tag) => ({ tag, entries: entries.filter(({ description }) => description.includes(tag)) }))
+      .filter(({ entries }) => entries.length)
+      .sort((a, b) => b.entries.length - a.entries.length);
+    return { role, matches, score: matches.reduce((sum, match) => sum + match.entries.length ** 2, 0) };
   }).sort((a, b) => b.score - a.score);
 
   const similar = ranked[0];
@@ -132,7 +134,10 @@ function readFilmography(text) {
     .filter(({ role }) => role.id !== similar.role.id && role.tone !== similar.role.tone)
     .sort((a, b) => a.score - b.score ||
       Number(a.role.kind === similar.role.kind) - Number(b.role.kind === similar.role.kind))[0];
-  const cues = similar.matches.slice(0, 3).map(({ tag, entries }) => `‘${tag}’(입력 ${entries}줄)`).join(", ");
+  const cues = similar.matches.slice(0, 3).map(({ tag, entries }) => {
+    const titles = [...new Set(entries.map(({ title }) => title).filter(Boolean))];
+    return titles.length ? `‘${tag}’(${titles.map((title) => `《${title}》`).join(", ")})` : `‘${tag}’`;
+  }).join(", ");
   const cards = [{
     role: similar.role, label: "지금까지 해온 거랑 비슷한...",
     reasonLines: [`${cues} 단서와 맞닿은 ${similar.role.tone} 장면이에요.`, similar.role.exercise]
