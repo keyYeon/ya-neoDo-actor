@@ -240,7 +240,7 @@ textarea::placeholder { color: #aaa3b1; }
 .role-dialogue q { color: #51495b; font-size: 10px; font-weight: 600; line-height: 1.6; }
 .role-dialogue q::before, .role-dialogue q::after { content: none; }
 .role-basis { margin: 10px 0 0; color: #9a92a0; font-size: 8px; line-height: 1.7; }
-.role-basis strong { display: block; margin-bottom: 2px; color: #746b7c; font-size: 8px; }
+.role-basis strong { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 700; }
 .role-feedback { display: flex; flex-wrap: wrap; gap: 5px; margin-top: auto; padding-top: 14px; }
 .feedback-button { min-height: 27px; padding: 0 8px; border: 1px solid #ebe6ef; border-radius: 20px; background: #fff; color: #777080; font-size: 8px; }
 .feedback-button:hover, .feedback-button[aria-pressed="true"] { border-color: #cbb8df; background: #f2edf8; color: #674789; }

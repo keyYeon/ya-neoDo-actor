@@ -84,7 +84,7 @@ function renderCards(cards, summary, speech = "") {
   const summaryElement = $("result-summary");
   summaryElement.textContent = summary;
   summaryElement.classList.toggle("hidden", !summary);
-  $("role-cards").replaceChildren(...cards.map(({ role, reason, label }) => {
+  $("role-cards").replaceChildren(...cards.map(({ role, intro, reason, label }) => {
     const article = element("article", "", "role-card");
     article.style.setProperty("--card-color", "#8061a3");
     article.style.setProperty("--card-tint", "#f1ecf7");
@@ -97,8 +97,9 @@ function renderCards(cards, summary, speech = "") {
     const heading = element("div", "", "role-heading");
     heading.append(element("h3", role.role),
       element("p", [`《${role.work}》`, role.kind, role.genre].join(" · "), "role-genre"));
-    article.append(heading, element("p", role.scene, "role-character"),
-      element("p", reason, "role-basis"), dialogue, sourceLink(role));
+    const basis = element("p", reason, "role-basis");
+    if (intro) basis.prepend(element("strong", intro));
+    article.append(heading, element("p", role.scene, "role-character"), basis, dialogue, sourceLink(role));
     return article;
   }));
   $("input-view").classList.add("hidden");
@@ -467,9 +468,10 @@ $("photo-form").addEventListener("submit", async (event) => {
     if (!role || !Array.isArray(data.features) || !data.features.length) throw new Error("empty results");
     const cards = [{
       role,
-      reason: photoDemo
-        ? `추천 배역은 《${role.work}》의 ${role.role}! ${role.exercise}`
-        : `사진의 ‘${data.anchor}’에서 떠올린 배역은 《${role.work}》의 ${role.role}! 연출 포인트는 ${role.look}이에요. ${role.exercise}`
+      intro: photoDemo
+        ? `추천 배역은 《${role.work}》의 ${role.role}!`
+        : `사진의 ‘${data.anchor}’에서 떠올린 배역은 《${role.work}》의 ${role.role}!`,
+      reason: photoDemo ? role.exercise : `연출 포인트는 ${role.look}이에요. ${role.exercise}`
     }];
     const remaining = loadingUntil - performance.now();
     if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
