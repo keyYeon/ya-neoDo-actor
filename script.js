@@ -122,10 +122,10 @@ function readFilmography(text) {
 
   const candidates = koreanOnly.checked ? roles.filter((role) => role.country === "KR") : roles;
   const ranked = candidates.map((role) => {
-    const matches = role.tags.map((tag) => ({ tag, entries: entries.filter(({ description }) => description.includes(tag)) }))
-      .filter(({ entries }) => entries.length)
-      .sort((a, b) => b.entries.length - a.entries.length);
-    return { role, matches, score: matches.reduce((sum, match) => sum + match.entries.length ** 2, 0) };
+    const matches = role.tags.map((tag) => entries.filter(({ description }) => description.includes(tag)))
+      .filter((matchedEntries) => matchedEntries.length)
+      .sort((a, b) => b.length - a.length);
+    return { role, matches, score: matches.reduce((sum, matchedEntries) => sum + matchedEntries.length ** 2, 0) };
   }).sort((a, b) => b.score - a.score);
 
   const similar = ranked[0];
@@ -134,13 +134,14 @@ function readFilmography(text) {
     .filter(({ role }) => role.id !== similar.role.id && role.tone !== similar.role.tone)
     .sort((a, b) => a.score - b.score ||
       Number(a.role.kind === similar.role.kind) - Number(b.role.kind === similar.role.kind))[0];
-  const cues = similar.matches.slice(0, 3).map(({ tag, entries }) => {
-    const titles = [...new Set(entries.map(({ title }) => title).filter(Boolean))];
-    return titles.length ? `‘${tag}’(${titles.map((title) => `《${title}》`).join(", ")})` : `‘${tag}’`;
-  }).join(", ");
+  const titles = [...new Set(similar.matches.slice(0, 3).flat().map(({ title }) => title).filter(Boolean))];
+  const sourceWorks = titles.map((title) => `《${title}》`).join(", ");
+  const reason = sourceWorks
+    ? `${sourceWorks}에서 하신 캐릭터를 보고 떠올랐어요!`
+    : "입력해 주신 캐릭터 설명을 보고 떠올랐어요!";
   const cards = [{
     role: similar.role, label: "지금까지 해온 거랑 비슷한...",
-    reasonLines: [`${cues} 단서와 맞닿은 ${similar.role.tone} 장면이에요.`, similar.role.exercise]
+    reasonLines: [reason, similar.role.exercise]
   }];
   if (contrast) cards.push({
     role: contrast.role, label: "반전 매력을 보여줄 수 있는...",
