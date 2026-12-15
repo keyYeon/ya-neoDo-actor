@@ -469,7 +469,7 @@ $("photo-form").addEventListener("submit", async (event) => {
       role,
       reason: photoDemo
         ? `추천 배역은 《${role.work}》의 ${role.role}! ${role.exercise}`
-        : `사진의 ‘${data.anchor}’에서 떠올린 배역은 《${role.work}》의 ${role.role}이에요. 연출 포인트는 ${role.look}이에요. ${role.exercise}`
+        : `사진의 ‘${data.anchor}’에서 떠올린 배역은 《${role.work}》의 ${role.role}! 연출 포인트는 ${role.look}이에요. ${role.exercise}`
     }];
     const remaining = loadingUntil - performance.now();
     if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
