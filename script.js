@@ -14,12 +14,13 @@ const retakePhoto = $("retake-photo");
 const photoFile = $("photo-file");
 const cameraButton = $("camera-button");
 const photoDemo = false;
+const photoQuotaLabel = "관상 봐주는 건 선착순이여요.";
 
 if (photoDemo) {
   $("photo-consent-label").classList.add("hidden");
   $("photo-privacy-note").classList.add("hidden");
 } else {
-  $("photo-quota").textContent = "선착순 (확인 중)";
+  $("photo-quota").textContent = `${photoQuotaLabel} (확인 중)`;
   refreshPhotoQuota();
 }
 
@@ -29,9 +30,9 @@ async function refreshPhotoQuota() {
     const result = await fetch("/api/recommend");
     if (!result.ok) throw new Error("Quota unavailable");
     const { remaining, limit } = await result.json();
-    display.textContent = `선착순 (${remaining}/${limit})`;
+    display.textContent = `${photoQuotaLabel} (${remaining}/${limit})`;
   } catch {
-    display.textContent = "선착순 (확인 불가)";
+    display.textContent = `${photoQuotaLabel} (확인 불가)`;
   }
 }
 
