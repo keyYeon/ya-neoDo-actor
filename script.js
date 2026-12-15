@@ -73,7 +73,8 @@ const reactionPhotos = [
   "assets/reaction-thumbs-up.jpg",
   "assets/reaction-smile.jpg",
   "assets/reaction-surprise.jpg",
-  "assets/reaction-idea.jpg"
+  "assets/reaction-idea.jpg",
+  "assets/reaction-kiyeon.jpg"
 ];
 
 function renderCards(cards, summary, speech = "") {
