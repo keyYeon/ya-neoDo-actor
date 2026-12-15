@@ -246,26 +246,6 @@ $("clear-filmography").addEventListener("click", () => {
   message("");
   input.focus();
 });
-$("text-file").addEventListener("change", async (event) => {
-  const file = event.target.files[0];
-  event.target.value = "";
-  if (!file) return;
-  if (!/\.(txt|md)$/i.test(file.name) || file.size > 24000) {
-    message("24KB 이하의 .txt 또는 .md 파일을 선택해 주세요.");
-    return;
-  }
-  try {
-    const text = await file.text();
-    if (text.length > input.maxLength) {
-      message("6,000자 이하의 텍스트를 입력해 주세요.");
-      return;
-    }
-    input.value = text;
-    message("");
-  } catch {
-    message("텍스트 파일을 읽을 수 없어요. 내용을 복사해 붙여넣어 주세요.");
-  }
-});
 
 $("text-form").addEventListener("submit", (event) => {
   event.preventDefault();

@@ -329,7 +329,8 @@ textarea::placeholder { color: #aaa3b1; }
 .mode-actions, .photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
 .mode-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 20px 0; }
 .mode-toolbar .mode-actions { margin: 0; }
-.mode-actions .button { min-height: 44px; padding-inline: 16px; font-size: clamp(14px, 2vw, 16px); }
+.mode-actions .button,
+.input-actions .button { min-height: 44px; padding-inline: 16px; font-size: clamp(14px, 2vw, 16px); }
 .mode-actions [aria-pressed="true"] { background: var(--purple); color: white; }
 .button:disabled { opacity: .55; cursor: default; transform: none; }
 .photo-checklist { display: grid; gap: 10px; margin: 16px 0 20px; padding: 16px 18px; border-radius: 10px; background: var(--lavender); color: var(--ink); list-style: none; font-size: clamp(15px, 2.2vw, 18px); }
