@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6fc">
+  <meta name="description" content="필모그래피 또는 사진으로 실제 작품의 배역과 연습 대사를 만나보세요.">
+  <title>다음 작품은 뭐가 좋을까?</title>
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="너는야 대배우 처음으로">
+      <span class="brand-mark" aria-hidden="true">🎥</span>
+      <span>너는야 대배우</span>
+    </a>
+    <span class="header-caption">26-2 웹프로그래밍개론 개인과제 김기연</span>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="main-title">
+      <div class="hero-content">
+        <p class="eyebrow"><span class="eyebrow-dot"></span>WHAT IS MY NEXT CAST?</p>
+        <h1 id="main-title">야 너두 배우할 수 있어</h1>
+        <p class="hero-question">관상으로 어울리는 독백대사 찾아드릴게요! 너는야 대배우 ^___^✨</p>
+        <p class="hero-quota">
+          <span id="photo-quota" role="status">선착순 (150/150)</span>
+          <span class="privacy-tip quota-tip">
+            <button type="button" class="quota-help" aria-label="사진 분석 횟수 안내" aria-describedby="photo-quota-tooltip">?</button>
+            <span class="privacy-tip-bubble" id="photo-quota-tooltip" role="tooltip">사진 분석 토큰을 선결제해뒀기 때문에...</span>
+          </span>
+        </p>
+      </div>
+      <img class="hero-photo" src="조정석.webp" width="500" height="278" alt="흰 셔츠를 입고 앞을 가리키는 조정석">
+    </section>
+
+    <section id="input-panel" class="input-panel panel" aria-labelledby="input-title">
+      <div id="input-view">
+        <div class="input-heading">
+          <h2 id="input-title">🧐 보자 보자~~ 관상을 보자~~</h2>
+          <p class="input-description">shy guy&amp;girl이라면 필모 입력으로도 가능해요</p>
+        </div>
+        <div class="mode-toolbar">
+          <div class="mode-actions" role="group" aria-label="체험 방식">
+            <button class="button button-outline" id="photo-mode" type="button" aria-pressed="true">사진 찍기</button>
+            <button class="button button-outline" id="text-mode" type="button" aria-pressed="false">필모그래피 입력하기</button>
+          </div>
+          <div id="dialogue-options" class="dialogue-options" role="group" aria-label="대사 추천 옵션">
+            <label class="dialogue-option">
+              <input id="korean-only" type="checkbox" role="switch" autocomplete="off">
+              한국 작품 대사만 추천받기
+            </label>
+          </div>
+        </div>
+
+        <form id="text-form" class="hidden">
+          <p class="input-description">한 줄에 한 작품씩, 예전 작품명과 배역이나 인물의 행동을 적어주세요.</p>
+          <label class="visually-hidden" for="filmography">필모그래피와 배역 설명</label>
+          <textarea id="filmography" rows="7" maxlength="6000" required placeholder="작품명 — 배역과 인물의 행동 또는 갈등"></textarea>
+          <div class="input-footer">
+            <p class="privacy-note">필모그래피는 이 브라우저 안에서 분석해요.</p>
+            <div class="input-actions">
+              <label class="button button-outline" for="text-file">텍스트 파일</label>
+              <input id="text-file" class="visually-hidden" type="file" accept=".txt,.md">
+              <button class="button button-quiet" type="button" id="example-button">예시 불러오기</button>
+              <button class="button button-primary">배역 추천 받기</button>
+            </div>
+          </div>
+        </form>
+
+        <form id="photo-form">
+          <ul id="photo-checklist" class="photo-checklist" aria-label="사진 촬영 안내">
+            <li><span aria-hidden="true">🧐</span><span><strong>눈매, 얼굴 윤곽, 헤어스타일, 표정과 시선을 보고</strong> 딱 알맞는 캐릭터를 추천해줄게요!</span></li>
+            <li><span aria-hidden="true">📸</span><span><strong>어떤 표정이든 자유!</strong> 그치만 본인만 선명하게 나온 사진을 사용해주세요.</span></li>
+          </ul>
+          <label id="photo-consent-label" class="consent"><input id="photo-consent" type="checkbox" autocomplete="off" aria-controls="photo-controls">
+            선택한 사진 한 장을 OpenAI API로 보내 배역 추천에 쓰는 데 동의합니다. (필수)
+          </label>
+          <p id="photo-privacy-note" class="privacy-note">사이트는 사진을 보관하지 않아요. OpenAI의 악용 방지 기록에는 입력이 보관될 수 있어요.
+            <span class="privacy-tip">
+              <a href="https://developers.openai.com/api/docs/guides/your-data" target="_blank" rel="noopener noreferrer" aria-describedby="data-use-summary">데이터 처리 안내</a>
+              <span class="privacy-tip-bubble" id="data-use-summary" role="tooltip">OpenAI는 API 데이터 공유를 별도로 허용한 경우에만 전송된 데이터를 모델 학습에 사용해요. 악용 방지 기록에는 전송된 데이터의 일부가 기본적으로 최대 30일 보관될 수 있으며, 법적 의무나 안전상의 이유로 더 오래 보관될 수 있어요.</span>
+            </span>
+          </p>
+          <div id="photo-controls" class="hidden">
+            <div class="photo-actions">
+              <button class="button button-outline" id="camera-button" type="button" disabled>웹캠 켜기</button>
+              <label class="button button-outline" for="photo-file">기존 파일 선택</label>
+              <input id="photo-file" type="file" accept="image/jpeg,image/png,image/webp">
+            </div>
+            <div id="camera-preview" class="camera-preview hidden">
+              <video id="camera" class="photo-preview" autoplay playsinline muted aria-label="웹캠 미리보기"></video>
+              <button class="button button-primary capture-button hidden" id="capture-button" type="button">사진 찍기</button>
+              <div id="capture-countdown" class="capture-countdown hidden" role="status"></div>
+            </div>
+            <img id="preview" class="photo-preview hidden" alt="전송할 사진 미리보기">
+            <div class="photo-result-actions">
+              <button class="button button-outline hidden" id="retake-photo" type="button">다시 찍기</button>
+              <button class="button button-primary hidden" id="photo-submit" disabled>자, 제가 배우가 될 상인가요?😏</button>
+            </div>
+          </div>
+          <div id="photo-loading" class="photo-loading hidden" role="status">
+            <span class="photo-loading-icon" aria-hidden="true">⏳</span>
+            <p>흠... 어디 보자....<br>너는 말이다...</p>
+            <span class="photo-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+          </div>
+        </form>
+        <p id="input-message" class="input-message" role="status"></p>
+      </div>
+
+      <section id="results" class="results-section hidden" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <h2 id="results-title" tabindex="-1">아 나 딱 알았다! 당신은요...</h2>
+            <p id="result-summary" class="results-intro"></p>
+          </div>
+          <button id="restart" class="button button-outline" type="button">다시 하기</button>
+        </div>
+        <div class="result-layout">
+          <div class="result-aside">
+            <div class="result-reaction"><img id="result-reaction" alt=""></div>
+            <ul id="result-features" class="result-features hidden" aria-label="데모용 얼굴 특징"></ul>
+          </div>
+          <div id="role-cards" class="role-cards"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>야 너두 배우할 수 있어 <span class="footer-divider">·</span> 26-2 웹프로그래밍개론 개인과제 김기연</span>
+    <span>진짜 할 수 있다니까; 힘내 미래의 대배우!</span>
+  </footer>
+</body>
+</html>
