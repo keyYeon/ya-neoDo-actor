@@ -66,8 +66,8 @@ h2 { margin: 0; font-size: 21px; line-height: 1.4; letter-spacing: -.055em; }
 .input-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; }
 .input-heading h2 { font-size: clamp(24px, 4vw, 36px); }
 .input-heading .input-description { margin: 0; font-size: clamp(13px, 2vw, 16px); }
-.is-photo-loading .input-heading,
-.is-photo-loading .mode-toolbar { display: none; }
+.is-recommendation-loading .input-heading,
+.is-recommendation-loading .mode-toolbar { display: none; }
 textarea {
   display: block;
   width: 100%;
@@ -139,7 +139,7 @@ textarea::placeholder { color: #aaa3b1; }
 .welcome-star { color: #ab91c5; font-size: 17px; }
 
 #input-view, .results-section { min-height: 440px; padding: 12px 0 16px; }
-.is-photo-loading #input-view { min-height: 0; }
+.is-recommendation-loading #input-view { min-height: 0; }
 .hidden { display: none !important; }
 .results-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 20px; margin-bottom: 22px; }
 .results-heading h2 { font-size: clamp(24px, 4vw, 36px); }
@@ -175,7 +175,6 @@ textarea::placeholder { color: #aaa3b1; }
   transform: rotate(45deg);
 }
 .results-heading .eyebrow { margin-bottom: 4px; }
-.results-intro { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
 .small-button { min-height: 31px; font-size: 9px; }
 .palette-panel { padding: 23px 25px 20px; }
 .palette-heading { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
@@ -383,7 +382,6 @@ textarea::placeholder { color: #aaa3b1; }
 .role-dialogue { gap: 6px; margin-top: 16px; padding: 14px 16px; }
 .role-dialogue > span { font-size: 13px; }
 .role-dialogue blockquote { margin: 0; font-size: clamp(17px, 2.4vw, 21px); }
-.results-intro { font-size: 16px; }
 .input-message { font-size: 13px; }
 .dialogue-options { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .dialogue-option { display: flex; align-items: center; gap: 8px; font-size: 15px; cursor: pointer; }

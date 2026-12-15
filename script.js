@@ -43,6 +43,8 @@ let mode = "photo";
 let revision = 0;
 let request;
 let preparing = false;
+let filmographyTimer;
+const recommendationLoadingDuration = 3000;
 
 const example = `그곳에 있었다(2026) - 고등학생 시절 무면허 음주 뺑소니 사건의 범인. 그러고 성인이 되어서 본인의 부모님과 약혼녀를 뺑소니로 잃고 기억 수사를 의뢰한 남자.
 마지막 공연(2026) - 현실에 부딪혀 음악을 관두기 전 마지막 공연을 하는 무명 가수. 소심하고 답답한 성격.
@@ -77,14 +79,11 @@ const reactionPhotos = [
   "assets/reaction-kiyeon.jpg"
 ];
 
-function renderCards(cards, summary, speech = "") {
+function renderCards(cards, speech) {
   $("result-reaction").src = reactionPhotos[Math.floor(Math.random() * reactionPhotos.length)];
   const speechBubble = $("result-speech");
   speechBubble.textContent = speech;
   speechBubble.classList.toggle("hidden", !speech);
-  const summaryElement = $("result-summary");
-  summaryElement.textContent = summary;
-  summaryElement.classList.toggle("hidden", !summary);
   $("role-cards").replaceChildren(...cards.map(({ role, intro, reasonLines, label }) => {
     const article = element("article", "", "role-card");
     article.style.setProperty("--card-color", "#8061a3");
@@ -162,11 +161,17 @@ function canUsePhoto() {
   return photoDemo || consent.checked;
 }
 
+function syncRecommendationLoading() {
+  const loading = Boolean(request) || filmographyTimer !== undefined;
+  $("input-panel").classList.toggle("is-recommendation-loading", loading);
+  $("recommendation-loading").classList.toggle("hidden", !loading);
+  $("text-form").classList.toggle("hidden", mode !== "text" || loading);
+}
+
 function syncPhotoControls() {
   const canUse = canUsePhoto();
-  $("input-panel").classList.toggle("is-photo-loading", Boolean(request));
+  syncRecommendationLoading();
   $("photo-controls").classList.toggle("hidden", !canUse || Boolean(request));
-  $("photo-loading").classList.toggle("hidden", !request);
   cameraButton.classList.toggle("hidden", photoDemo && Boolean(stream));
   cameraButton.disabled = !canUse || Boolean(request) || preparing;
   photoSubmit.classList.toggle("hidden", !photo);
@@ -193,13 +198,14 @@ function clearPhoto() {
 
 function switchMode(next) {
   if (next === mode) return;
+  clearTimeout(filmographyTimer);
+  filmographyTimer = undefined;
   clearPhoto();
   consent.checked = false;
   mode = next;
   syncPhotoControls();
   $("text-mode").setAttribute("aria-pressed", String(next === "text"));
   $("photo-mode").setAttribute("aria-pressed", String(next === "photo"));
-  $("text-form").classList.toggle("hidden", next !== "text");
   $("photo-form").classList.toggle("hidden", next !== "photo");
   $("photo-checklist").classList.remove("hidden");
   $("results").classList.add("hidden");
@@ -258,6 +264,7 @@ $("text-file").addEventListener("change", async (event) => {
 
 $("text-form").addEventListener("submit", (event) => {
   event.preventDefault();
+  if (mode !== "text" || filmographyTimer !== undefined) return;
   const cards = readFilmography(input.value);
   if (!cards.length) {
     $("results").classList.add("hidden");
@@ -265,7 +272,12 @@ $("text-form").addEventListener("submit", (event) => {
     return;
   }
   message("");
-  renderCards(cards, "이런 캐릭터가 딱이에요. 당장 연습 시작!!!");
+  filmographyTimer = setTimeout(() => {
+    filmographyTimer = undefined;
+    syncRecommendationLoading();
+    renderCards(cards, "이런 캐릭터가 딱이에요. 당장 연습 시작!!!");
+  }, recommendationLoadingDuration);
+  syncRecommendationLoading();
 });
 
 consent.addEventListener("change", () => {
@@ -438,7 +450,7 @@ $("photo-form").addEventListener("submit", async (event) => {
   if (!canUsePhoto() || !photo || request || preparing) return;
   const current = new AbortController();
   request = current;
-  const loadingUntil = performance.now() + 3000;
+  const loadingUntil = performance.now() + recommendationLoadingDuration;
   const timer = setTimeout(() => current.abort(), 25000);
   $("photo-checklist").classList.add("hidden");
   syncPhotoControls();
@@ -485,7 +497,7 @@ $("photo-form").addEventListener("submit", async (event) => {
     consent.checked = false;
     syncPhotoControls();
     message("");
-    renderCards(cards, "", photoSpeech(data));
+    renderCards(cards, photoSpeech(data));
   } catch {
     if (request === current) {
       message(current.signal.aborted
@@ -515,6 +527,8 @@ $("restart").addEventListener("click", () => {
   $(mode === "text" ? "text-mode" : "photo-mode").focus();
 });
 window.addEventListener("pagehide", () => {
+  clearTimeout(filmographyTimer);
+  filmographyTimer = undefined;
   clearPhoto();
   consent.checked = false;
   syncPhotoControls();

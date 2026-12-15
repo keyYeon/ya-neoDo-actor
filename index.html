@@ -103,21 +103,18 @@
               <button class="button button-primary hidden" id="photo-submit" disabled>자, 제가 배우가 될 상인가요?😏</button>
             </div>
           </div>
-          <div id="photo-loading" class="photo-loading hidden" role="status">
-            <span class="photo-loading-icon" aria-hidden="true">⏳</span>
-            <p>흠... 어디 보자....<br>너는 말이다...</p>
-            <span class="photo-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-          </div>
         </form>
+        <div id="recommendation-loading" class="photo-loading hidden" role="status">
+          <span class="photo-loading-icon" aria-hidden="true">⏳</span>
+          <p>흠... 어디 보자....<br>너는 말이다...</p>
+          <span class="photo-loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        </div>
         <p id="input-message" class="input-message" role="status"></p>
       </div>
 
       <section id="results" class="results-section hidden" aria-labelledby="results-title">
         <div class="results-heading">
-          <div>
-            <h2 id="results-title" tabindex="-1">아 나 딱 알았다! 당신은요...</h2>
-            <p id="result-summary" class="results-intro"></p>
-          </div>
+          <h2 id="results-title" tabindex="-1">아 나 딱 알았다! 당신은요...</h2>
           <button id="restart" class="button button-primary" type="button"><span aria-hidden="true">🔄</span> 다시 하기</button>
         </div>
         <div class="result-layout">
