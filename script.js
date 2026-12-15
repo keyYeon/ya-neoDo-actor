@@ -379,33 +379,42 @@ const photoErrors = {
 
 const demoRoleIds = ["haejun", "hong-beomja", "carmen"];
 const featureLines = {
-  openEyes: "눈이 크고 또렷하네! 👀",
-  narrowEyes: "눈매가 가늘어 보여! 👀",
-  widerBrowGap: "눈썹 사이가 살짝 넓네! 🤨",
-  ovalFace: "얼굴형은 갸름하네! 🥚",
-  roundFace: "얼굴이 동글동글해! 🍡",
-  angularJaw: "턱선에 각이 딱 보이네! ✨",
-  bangs: "앞머리가 이마를 쏙 덮었네!",
-  openForehead: "이마가 훤히 보이네! ✨",
-  shortHair: "머리는 짧게 정리했네! 💇",
-  looseHair: "머리는 자연스럽게 내렸네!",
-  tiedHair: "머리는 뒤로 딱 묶었네! 🎀",
-  direct: "카메라를 똑바로 보고 있네! 📸",
-  aside: "시선은 옆으로 슬쩍! 👀",
-  down: "아래를 보고 있구나! 👇",
-  smile: "입꼬리가 씩 올라갔네! 😊",
-  neutral: "입은 앙~ 다물고 있구만! 😗",
-  upright: "자세가 쭉 펴져 있네! ✨",
-  leaning: "몸을 살짝 기울였네!",
-  formal: "옷을 깔끔하게 차려입었네! ✨",
-  casual: "편한 옷을 입었구나! 👕"
+  openEyes: { lead: "눈이 크고 또렷하고, 👀", full: "눈이 크고 또렷하다! 👀" },
+  narrowEyes: { lead: "눈매가 가늘고, 👀", full: "눈매가 가늘어 보여. 👀" },
+  widerBrowGap: { lead: "눈썹 사이는 살짝 넓고,", full: "눈썹 사이가 살짝 넓구나! 🤨" },
+  ovalFace: { lead: "얼굴은 갸름하고, 🥚", full: "얼굴은 갸름해! 🥚" },
+  roundFace: { lead: "얼굴은 동글동글하고, 🍡", full: "얼굴이 동글동글하다! 🍡" },
+  angularJaw: { lead: "턱선은 각이 딱 잡혀 있고,", full: "턱선에 각이 딱 보여! ✨" },
+  bangs: { lead: "앞머리가 이마를 살짝 덮고 있고,", full: "앞머리가 이마를 쏙 덮었어!" },
+  openForehead: { lead: "이마가 훤히 보이고,", full: "이마가 훤히 보인다! ✨" },
+  shortHair: { lead: "머리는 짧고, 💇", full: "머리는 짧게 정리했구나! 💇" },
+  looseHair: { lead: "머리는 자연스럽게 내렸고,", full: "머리는 자연스럽게 내렸어." },
+  tiedHair: { lead: "머리는 뒤로 묶었고, 🎀", full: "머리를 뒤로 딱 묶었다! 🎀" },
+  direct: { lead: "카메라를 똑바로 보고 있고, 📸", full: "카메라를 빤히 보고 있어! 📸" },
+  aside: { lead: "옆을 슬쩍 보고 있고,", full: "옆을 슬쩍 보고 있어! 👀" },
+  down: { lead: "시선은 아래를 향하고 있고,", full: "시선은 아래로! 👇" },
+  smile: { lead: "입꼬리가 살짝 올라가 있고, 😊", full: "입꼬리가 씩 올라갔어! 😊" },
+  neutral: { lead: "입은 앙~ 다물고 있고, 😗", full: "입은 앙~ 다물고 있구나. 😗" },
+  upright: { lead: "자세는 쭉 펴져 있고,", full: "자세가 쭉 펴져 있어! ✨" },
+  leaning: { lead: "몸은 살짝 기울였고,", full: "몸을 살짝 기울인 게 보여." },
+  formal: { lead: "옷도 깔끔하게 차려입었고,", full: "옷을 깔끔하게 차려입었어! ✨" },
+  casual: { lead: "옷은 편하게 입었고, 👕", full: "옷차림은 편안해 보여. 👕" }
 };
 const demoFeatureOptions = [
-  ["눈이 꽤 크네! 👀", "눈매가 또렷하네! 👀", "눈꼬리가 살짝 올라갔네! 👀"],
-  [featureLines.ovalFace, featureLines.roundFace, "턱선이 또렷하네! ✨"],
-  ["눈썹이 짙네! 🤨", "눈썹이 일자로 쭉! 🤨", "눈썹이 살짝 둥글게 휘었네! 🤨"],
-  ["입술이 도톰하네! 🫦", "입술은 얇은 편이네! 🫦", "입꼬리가 살짝 올라갔네! 😊"]
+  ["와, 눈이 꽤 크다! 👀", "눈매가 또렷해! 👀", "눈꼬리가 살짝 올라갔어. 👀"],
+  [featureLines.ovalFace.full, featureLines.roundFace.full, "턱선이 딱 보여! ✨"],
+  ["눈썹은 꽤 짙어. 🤨", "눈썹이 일자로 쭉! 🤨", "눈썹이 살짝 둥글게 휘었구나! 🤨"],
+  ["입술은 도톰하다! 🫦", "입술은 얇은 편이야. 🫦", featureLines.smile.full]
 ];
+
+function photoSpeech({ features, featureKeys = [] }) {
+  return features.map((feature, index) => {
+    const line = featureLines[featureKeys[index]];
+    if (!line) return feature;
+    const nextLine = featureLines[featureKeys[index + 1]];
+    return index % 2 === 0 && nextLine ? line.lead : line.full;
+  }).join(" ");
+}
 
 function demoPhotoRecommendation() {
   const examples = koreanOnly.checked
@@ -469,8 +478,7 @@ $("photo-form").addEventListener("submit", async (event) => {
     consent.checked = false;
     syncPhotoControls();
     message("");
-    const speech = data.features.map((feature, index) => featureLines[data.featureKeys?.[index]] ?? feature);
-    renderCards(cards, "", speech.join(" "));
+    renderCards(cards, "", photoSpeech(data));
   } catch {
     if (request === current) {
       message(current.signal.aborted
