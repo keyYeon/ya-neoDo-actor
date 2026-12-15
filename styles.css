@@ -263,7 +263,7 @@ textarea::placeholder { color: #aaa3b1; }
 .star-button:hover, .star-button[aria-pressed="true"], .star-button.is-rated { color: #be9453; }
 .disclaimer { margin: 12px 0 0; color: #9a929f; font-size: 9px; }
 
-.site-footer { display: flex; justify-content: space-between; gap: 15px; padding: 18px 0 25px; border-top: 1px solid #eee9f2; color: #a098a6; font-size: 8px; }
+.site-footer { display: flex; justify-content: space-between; gap: 15px; padding: 18px 0 25px; border-top: 1px solid #eee9f2; color: #a098a6; font-size: 12px; }
 .footer-divider { padding: 0 4px; color: #c5b9d1; }
 
 @media (max-width: 760px) {
