@@ -76,11 +76,11 @@ const reactionPhotos = [
   "assets/reaction-idea.jpg"
 ];
 
-function renderCards(cards, summary, features = []) {
+function renderCards(cards, summary, speech = "") {
   $("result-reaction").src = reactionPhotos[Math.floor(Math.random() * reactionPhotos.length)];
-  const featureList = $("result-features");
-  featureList.replaceChildren(...features.map((feature) => element("li", feature)));
-  featureList.classList.toggle("hidden", !features.length);
+  const speechBubble = $("result-speech");
+  speechBubble.textContent = speech;
+  speechBubble.classList.toggle("hidden", !speech);
   const summaryElement = $("result-summary");
   summaryElement.textContent = summary;
   summaryElement.classList.toggle("hidden", !summary);
@@ -378,11 +378,33 @@ const photoErrors = {
 };
 
 const demoRoleIds = ["haejun", "hong-beomja", "carmen"];
+const featureLines = {
+  openEyes: "눈이 크고 또렷하네! 👀",
+  narrowEyes: "눈매가 가늘어 보여! 👀",
+  widerBrowGap: "눈썹 사이가 살짝 넓네! 🤨",
+  ovalFace: "얼굴형은 갸름하네! 🥚",
+  roundFace: "얼굴이 동글동글해! 🍡",
+  angularJaw: "턱선에 각이 딱 보이네! ✨",
+  bangs: "앞머리가 이마를 쏙 덮었네!",
+  openForehead: "이마가 훤히 보이네! ✨",
+  shortHair: "머리는 짧게 정리했네! 💇",
+  looseHair: "머리는 자연스럽게 내렸네!",
+  tiedHair: "머리는 뒤로 딱 묶었네! 🎀",
+  direct: "카메라를 똑바로 보고 있네! 📸",
+  aside: "시선은 옆으로 슬쩍! 👀",
+  down: "아래를 보고 있구나! 👇",
+  smile: "입꼬리가 씩 올라갔네! 😊",
+  neutral: "입은 앙~ 다물고 있구만! 😗",
+  upright: "자세가 쭉 펴져 있네! ✨",
+  leaning: "몸을 살짝 기울였네!",
+  formal: "옷을 깔끔하게 차려입었네! ✨",
+  casual: "편한 옷을 입었구나! 👕"
+};
 const demoFeatureOptions = [
-  ["👀 눈이 큰 편", "👀 또렷한 눈매", "👀 살짝 올라간 눈꼬리"],
-  ["🥚 갸름한 얼굴형", "🥚 둥근 얼굴형", "🥚 선명한 턱선"],
-  ["🤨 짙은 눈썹", "🤨 일자 눈썹", "🤨 완만한 곡선 눈썹"],
-  ["🫦 두툼한 입술", "🫦 얇은 입술", "🫦 살짝 올라간 입꼬리"]
+  ["눈이 꽤 크네! 👀", "눈매가 또렷하네! 👀", "눈꼬리가 살짝 올라갔네! 👀"],
+  [featureLines.ovalFace, featureLines.roundFace, "턱선이 또렷하네! ✨"],
+  ["눈썹이 짙네! 🤨", "눈썹이 일자로 쭉! 🤨", "눈썹이 살짝 둥글게 휘었네! 🤨"],
+  ["입술이 도톰하네! 🫦", "입술은 얇은 편이네! 🫦", "입꼬리가 살짝 올라갔네! 😊"]
 ];
 
 function demoPhotoRecommendation() {
@@ -447,8 +469,8 @@ $("photo-form").addEventListener("submit", async (event) => {
     consent.checked = false;
     syncPhotoControls();
     message("");
-    renderCards(cards, photoDemo ? "" : `사진에서 보이는 특징 · ${data.features.join(" · ")}`,
-      photoDemo ? data.features : []);
+    const speech = data.features.map((feature, index) => featureLines[data.featureKeys?.[index]] ?? feature);
+    renderCards(cards, "", speech.join(" "));
   } catch {
     if (request === current) {
       message(current.signal.aborted

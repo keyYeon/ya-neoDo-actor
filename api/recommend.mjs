@@ -136,7 +136,7 @@ export default {
           features.some((feature) => !Object.hasOwn(cues, feature))) {
         return response({ error: "unavailable" }, 503);
       }
-      return response({ id, anchor: cues[anchor], features: features.map((feature) => cues[feature]) });
+      return response({ id, anchor: cues[anchor], features: features.map((feature) => cues[feature]), featureKeys: features });
     } catch {
       return response({ error: "unavailable" }, 503);
     }
