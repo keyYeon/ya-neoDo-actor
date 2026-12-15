@@ -84,7 +84,7 @@ function renderCards(cards, summary, speech = "") {
   const summaryElement = $("result-summary");
   summaryElement.textContent = summary;
   summaryElement.classList.toggle("hidden", !summary);
-  $("role-cards").replaceChildren(...cards.map(({ role, intro, reason, label }) => {
+  $("role-cards").replaceChildren(...cards.map(({ role, intro, reasonLines, label }) => {
     const article = element("article", "", "role-card");
     article.style.setProperty("--card-color", "#8061a3");
     article.style.setProperty("--card-tint", "#f1ecf7");
@@ -97,8 +97,12 @@ function renderCards(cards, summary, speech = "") {
     const heading = element("div", "", "role-heading");
     heading.append(element("h3", role.role),
       element("p", [`《${role.work}》`, role.kind, role.genre].join(" · "), "role-genre"));
-    const basis = element("p", reason, "role-basis");
-    if (intro) basis.prepend(element("strong", intro));
+    const basis = element("p", "", "role-basis");
+    if (intro) basis.append(element("strong", intro));
+    reasonLines.forEach((line, index) => {
+      if (index > 0) basis.append(document.createElement("br"));
+      basis.append(line);
+    });
     article.append(heading, element("p", role.scene, "role-character"), basis, dialogue, sourceLink(role));
     return article;
   }));
@@ -131,11 +135,11 @@ function readFilmography(text) {
   const cues = similar.matches.slice(0, 3).map(({ tag, entries }) => `‘${tag}’(입력 ${entries}줄)`).join(", ");
   const cards = [{
     role: similar.role, label: "비슷한 결",
-    reason: `${cues} 단서와 맞닿은 ${similar.role.tone} 장면이에요. ${similar.role.exercise}`
+    reasonLines: [`${cues} 단서와 맞닿은 ${similar.role.tone} 장면이에요.`, similar.role.exercise]
   }];
   if (contrast) cards.push({
     role: contrast.role, label: "반전 도전",
-    reason: `‘${similar.role.tone}’과 다른 ‘${contrast.role.tone}’을 연습해볼 장면이에요. ${contrast.role.exercise}`
+    reasonLines: [`‘${similar.role.tone}’과 다른 ‘${contrast.role.tone}’을 연습해볼 장면이에요.`, contrast.role.exercise]
   });
   return cards;
 }
@@ -471,7 +475,7 @@ $("photo-form").addEventListener("submit", async (event) => {
       intro: photoDemo
         ? `추천 배역은 《${role.work}》의 ${role.role}!`
         : `사진의 ‘${data.anchor}’에서 떠올린 배역은 《${role.work}》의 ${role.role}!`,
-      reason: photoDemo ? role.exercise : `연출 포인트는 ${role.look}이에요. ${role.exercise}`
+      reasonLines: photoDemo ? [role.exercise] : [`연출 포인트는 ${role.look}이에요.`, role.exercise]
     }];
     const remaining = loadingUntil - performance.now();
     if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
