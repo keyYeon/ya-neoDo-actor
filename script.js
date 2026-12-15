@@ -13,7 +13,7 @@ const photoSubmit = $("photo-submit");
 const retakePhoto = $("retake-photo");
 const photoFile = $("photo-file");
 const cameraButton = $("camera-button");
-const photoDemo = true;
+const photoDemo = false;
 
 if (photoDemo) {
   $("photo-consent-label").classList.add("hidden");
@@ -94,8 +94,11 @@ function renderCards(cards, summary, features = []) {
     excerpt.cite = role.source;
     dialogue.append(element("span", "대사"), excerpt);
     if (label) article.append(element("span", label, "role-type"));
-    article.append(element("h3", role.role), element("p", [role.work, role.kind, role.genre].join(" · "), "role-genre"),
-      element("p", role.scene, "role-character"), element("p", reason, "role-basis"), dialogue, sourceLink(role));
+    const heading = element("div", "", "role-heading");
+    heading.append(element("h3", role.role),
+      element("p", [`《${role.work}》`, role.kind, role.genre].join(" · "), "role-genre"));
+    article.append(heading, element("p", role.scene, "role-character"),
+      element("p", reason, "role-basis"), dialogue, sourceLink(role));
     return article;
   }));
   $("input-view").classList.add("hidden");
@@ -368,7 +371,6 @@ photoFile.addEventListener("change", async () => {
 
 const photoErrors = {
   unconfigured: "사진 분석 서버의 설정이 필요해요. README의 ‘사진 체험 연결하기’를 확인해 주세요.",
-  closed: "전시 사진 체험이 종료됐어요. 필모그래피 모드는 계속 이용할 수 있어요.",
   quota: "전시 사진 요청 한도에 도달했어요. 필모그래피 모드를 이용해 주세요.",
   busy: "사진 요청이 몰렸어요. 잠시 후 다시 시도해 주세요.",
   unclear: "사진에서 장면 단서를 찾기 어려워요. 본인만 선명하게 보이도록 다시 찍어 주세요.",

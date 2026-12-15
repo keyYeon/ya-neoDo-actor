@@ -11,15 +11,25 @@ const cues = {
   leaning: "몸을 기울인 자세", formal: "격식을 갖춘 옷차림", casual: "편한 옷차림"
 };
 
-const reserveSlot = `
-local count = tonumber(redis.call('GET', KEYS[1]) or '0')
+const readUsed = `
+local function readUsed()
+  local used = redis.call('GET', KEYS[1])
+  if used then return tonumber(used) end
+  local legacyUsed = redis.call('GET', KEYS[2])
+  if not legacyUsed then return 0 end
+  redis.call('SET', KEYS[1], legacyUsed)
+  return tonumber(legacyUsed)
+end
+`;
+
+const reserveSlot = `${readUsed}
+local count = readUsed()
 if count >= tonumber(ARGV[1]) then return 0 end
-local minute = tonumber(redis.call('GET', KEYS[2]) or '0')
+local minute = tonumber(redis.call('GET', KEYS[3]) or '0')
 if minute >= 12 then return 2 end
 redis.call('INCR', KEYS[1])
-redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2]))
-redis.call('INCR', KEYS[2])
-redis.call('EXPIRE', KEYS[2], 120)
+redis.call('INCR', KEYS[3])
+redis.call('EXPIRE', KEYS[3], 120)
 return 1
 `;
 
@@ -32,14 +42,14 @@ export default {
     if (!["GET", "POST"].includes(request.method)) return response({ error: "method" }, 405);
 
     const { OPENAI_API_KEY, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, EXHIBIT_END } = process.env;
-    const end = Date.parse(EXHIBIT_END);
-    const limit = Number(process.env.EXHIBIT_REQUEST_LIMIT ?? 150);
-    const now = Date.now();
+    const limit = Number(process.env.EXHIBIT_REQUEST_LIMIT ?? 400);
     if (!OPENAI_API_KEY || !UPSTASH_REDIS_REST_URL || !UPSTASH_REDIS_REST_TOKEN ||
-        !Number.isFinite(end) || !Number.isInteger(limit) || limit < 1 || limit > 500) {
+        !Number.isInteger(limit) || limit < 1 || limit > 500) {
       return response({ error: "unconfigured" }, 503);
     }
-    const key = `next-work:${end}`;
+    const key = "next-work:photo-quota";
+    const legacyEnd = Date.parse(EXHIBIT_END ?? "2026-12-18T18:00:00+09:00");
+    const legacyKey = `next-work:${legacyEnd}`;
     const runQuotaCommand = (command) => fetch(UPSTASH_REDIS_REST_URL, {
       method: "POST",
       headers: { Authorization: `Bearer ${UPSTASH_REDIS_REST_TOKEN}`, "Content-Type": "application/json" },
@@ -47,20 +57,16 @@ export default {
       signal: AbortSignal.timeout(4000)
     });
     if (request.method === "GET") {
-      if (now >= end) return response({ remaining: 0, limit });
       try {
-        const quota = await runQuotaCommand(["GET", key]);
+        const quota = await runQuotaCommand(["EVAL", `${readUsed}\nreturn readUsed()`, 2, key, legacyKey]);
         if (!quota.ok) return response({ error: "unavailable" }, 503);
-        const data = await quota.json();
-        const used = Number(data.result);
+        const { result: used } = await quota.json();
         if (!Number.isInteger(used) || used < 0) return response({ error: "unavailable" }, 503);
         return response({ remaining: Math.max(0, limit - used), limit });
       } catch {
         return response({ error: "unavailable" }, 503);
       }
     }
-    if (now >= end) return response({ error: "closed" }, 410);
-
     let body;
     try {
       if (!request.headers.get("content-type")?.startsWith("application/json")) {
@@ -80,8 +86,8 @@ export default {
     const looks = [...new Set(candidates.map(({ look }) => look))];
 
     try {
-      const quota = await runQuotaCommand(["EVAL", reserveSlot, 2, key, `${key}:${Math.floor(now / 60000)}`,
-        limit, Math.ceil((end - now) / 1000) + 60]);
+      const minute = Math.floor(Date.now() / 60000);
+      const quota = await runQuotaCommand(["EVAL", reserveSlot, 3, key, legacyKey, `${legacyKey}:${minute}`, limit]);
       if (!quota.ok) return response({ error: "unavailable" }, 503);
       const { result } = await quota.json();
       if (result !== 1) return result === 0
