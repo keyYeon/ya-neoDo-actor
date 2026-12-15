@@ -241,6 +241,11 @@ koreanOnly.addEventListener("change", () => {
   }
 });
 $("example-button").addEventListener("click", () => { input.value = example; input.focus(); });
+$("clear-filmography").addEventListener("click", () => {
+  input.value = "";
+  message("");
+  input.focus();
+});
 $("text-file").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   event.target.value = "";

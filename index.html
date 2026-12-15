@@ -60,15 +60,15 @@
         <form id="text-form" class="hidden">
           <p class="input-description">한 줄에 한 작품씩, 예전 작품명과 배역이나 인물의 행동을 적어주세요.</p>
           <label class="visually-hidden" for="filmography">필모그래피와 배역 설명</label>
-          <textarea id="filmography" rows="7" maxlength="6000" required placeholder="작품명 — 배역과 인물의 행동 또는 갈등"></textarea>
-          <div class="input-footer">
-            <p class="privacy-note">필모그래피는 이 브라우저 안에서 분석해요.</p>
-            <div class="input-actions">
-              <label class="button button-outline" for="text-file">텍스트 파일</label>
-              <input id="text-file" class="visually-hidden" type="file" accept=".txt,.md">
-              <button class="button button-quiet" type="button" id="example-button">예시 불러오기</button>
-              <button class="button button-primary">배역 추천 받기</button>
-            </div>
+          <div class="filmography-field">
+            <textarea id="filmography" rows="7" maxlength="6000" required placeholder="작품명 — 배역과 인물의 행동 또는 갈등"></textarea>
+            <button id="clear-filmography" class="button button-outline" type="button" aria-label="필모그래피 입력 전체 삭제">×</button>
+          </div>
+          <div class="input-actions">
+            <label class="button button-outline" for="text-file">텍스트 파일</label>
+            <input id="text-file" class="visually-hidden" type="file" accept=".txt,.md">
+            <button class="button button-quiet" type="button" id="example-button">예시 불러오기</button>
+            <button class="button button-primary" type="submit">저는 어떤 배우인가요?</button>
           </div>
         </form>
 

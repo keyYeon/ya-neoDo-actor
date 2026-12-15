@@ -85,7 +85,20 @@ textarea {
 }
 textarea:focus { border-color: #a78cc3; box-shadow: 0 0 0 3px rgb(151 120 190 / 12%); }
 textarea::placeholder { color: #aaa3b1; }
-.input-footer { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 14px; }
+.filmography-field { position: relative; }
+.filmography-field textarea { padding-inline-end: 62px; }
+.filmography-field textarea:placeholder-shown + button { display: none; }
+#clear-filmography {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 10px;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
 .privacy-note { margin: 0; color: #968e9f; font-size: 9px; }
 .privacy-tip { display: table; position: relative; margin-top: 3px; }
 .privacy-tip-bubble {
@@ -118,7 +131,7 @@ textarea::placeholder { color: #aaa3b1; }
 .quota-help:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .quota-tip .privacy-tip-bubble { width: max-content; max-width: 100%; font-weight: 500; }
 .quota-tip .privacy-tip-bubble::after { inset-inline-start: 100px; }
-.input-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap; }
+.input-actions { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
 .button { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; padding: 0 13px; border: 1px solid transparent; border-radius: 8px; font-size: 10px; font-weight: 600; transition: background .2s, transform .2s, border-color .2s; }
 .button:hover { transform: translateY(-1px); }
 .button-primary { background: var(--purple); color: #fff; }
@@ -260,7 +273,6 @@ textarea::placeholder { color: #aaa3b1; }
   .hero h1 { font-size: 39px; }
   .hero-question { max-width: 430px; font-size: 11px; }
   .input-panel { padding: 23px 22px 18px; }
-  .input-footer { align-items: flex-start; flex-direction: column; }
   .input-actions { width: 100%; justify-content: flex-start; }
   .analysis-grid { gap: 10px; }
   .analysis-panel { padding: 17px 15px; }
