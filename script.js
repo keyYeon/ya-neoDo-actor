@@ -306,7 +306,7 @@ captureButton.addEventListener("click", () => {
   }
   captureButton.disabled = true;
   const countdownWords = ["하나", "둘", "셋", "치즈~"];
-  const stepDuration = 340;
+  const stepDuration = 500;
   const cheeseDuration = 800;
   captureCountdown.textContent = countdownWords[0];
   captureCountdown.classList.remove("hidden");
