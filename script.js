@@ -134,11 +134,11 @@ function readFilmography(text) {
       Number(a.role.kind === similar.role.kind) - Number(b.role.kind === similar.role.kind))[0];
   const cues = similar.matches.slice(0, 3).map(({ tag, entries }) => `‘${tag}’(입력 ${entries}줄)`).join(", ");
   const cards = [{
-    role: similar.role, label: "비슷한 결",
+    role: similar.role, label: "지금까지 해온 거랑 비슷한...",
     reasonLines: [`${cues} 단서와 맞닿은 ${similar.role.tone} 장면이에요.`, similar.role.exercise]
   }];
   if (contrast) cards.push({
-    role: contrast.role, label: "반전 도전",
+    role: contrast.role, label: "반전 매력을 보여줄 수 있는...",
     reasonLines: [`‘${similar.role.tone}’과 다른 ‘${contrast.role.tone}’을 연습해볼 장면이에요.`, contrast.role.exercise]
   });
   return cards;
