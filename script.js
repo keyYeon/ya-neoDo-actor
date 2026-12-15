@@ -457,7 +457,7 @@ $("photo-form").addEventListener("submit", async (event) => {
     const role = roles.find((candidate) => candidate.id === data.id);
     if (!role || !Array.isArray(data.features) || !data.features.length) throw new Error("empty results");
     const cards = [{
-      role, label: photoDemo ? "" : "사진에서 떠올린 배역",
+      role,
       reason: photoDemo
         ? `추천 배역은 《${role.work}》의 ${role.role}! ${role.exercise}`
         : `사진의 ‘${data.anchor}’에서 떠올린 배역은 《${role.work}》의 ${role.role}이에요. 연출 포인트는 ${role.look}이에요. ${role.exercise}`
