@@ -2,6 +2,7 @@ import { roles } from "./lib/roles.mjs";
 
 const $ = (id) => document.getElementById(id);
 const input = $("filmography");
+const exampleButton = $("example-button");
 const koreanOnly = $("korean-only");
 const consent = $("photo-consent");
 const camera = $("camera");
@@ -45,13 +46,32 @@ let revision = 0;
 let request;
 let preparing = false;
 let filmographyTimer;
+let lastFilmographyExample;
 const recommendationLoadingDuration = 3000;
 
-const example = `100일의 거짓말(2026) — 경성 최고의 소매치기로, 독립군과 거래한 뒤 신분을 위장해 조선총독부에 잠입하는 인물.
+const filmographyExamples = [
+  `Bunker(2026) — 출판 편집자로, 억만장자를 위한 생존 벙커를 설계하려는 남편과 충돌하며 17년의 결혼생활을 되돌아보는 인물
+La bola negra(2026) — 스페인 내전기 카바레 공연자로, 화려한 노래와 춤 뒤에 복잡한 현실을 품고 살아가는 인물.
+The Invite(2026) — 이웃 부부의 저녁 식사에 초대된 심리치료사로, 대화를 통해 타인의 결혼생활에 숨은 균열을 드러내다가 자신의 관계도 마주하는 인물.
+The Bride!(2026) — 남성 중심 사회에서 인정받으려 애쓰며, 프랑켄슈타인과 신부의 도주 사건을 추적하는 여성 탐정.
+페라리(2023) — 엔초 페라리의 아내이자 사업 동반자로, 아들을 잃은 슬픔과 회사의 위기 속에서 남편과 격렬하게 충돌하는 인물`,
+  `100일의 거짓말(2026) — 경성 최고의 소매치기로, 독립군과 거래한 뒤 신분을 위장해 조선총독부에 잠입하는 인물.
 부활남: 더 레드(2026) — 특별한 능력을 지닌 미스터리한 인물로, 더 큰 이야기의 존재를 암시하며 등장한다.
 친애하는 X(2025) — 불행한 과거에서 벗어나 정상에 오르기 위해 가면을 쓰고 주변 사람들을 이용하는 배우.
 닭강정(2024) — 아버지의 회사에 들렀다가 의문의 기계에 들어가 닭강정으로 변해 버리는 딸.
-마이 데몬(2023–2024) — 냉철한 재벌 상속녀로, 한순간 능력을 잃은 악마 정구원과 계약 결혼을 하게 되는 인물.`;
+마이 데몬(2023–2024) — 냉철한 재벌 상속녀로, 한순간 능력을 잃은 악마 정구원과 계약 결혼을 하게 되는 인물.`,
+  `<수상한 과외쌤> - “마! 뭘 그런 거 갖고 찌그러져있노~” 경상도 출신 슈퍼쾌녀
+<앵콜!> - 남자 주인공이 바로 호감을 갖는 호감형 인상의 청순 소개팅녀.
+<삐에로는 나를 보고 웃지> - 삐에로 트라우마를 갖고 있는 영화과 4학년.
+<Cheat Chat Love> - 전형적인 로코 여주, 그러나 바람을 피는 듯, 비밀을 숨긴.
+<미래의 하루> - 누군가에게 쫓기며 불안해하는 다크서클 가득한 여자.
+<불쾌락> - 도파민에 중독되어 영화 한편도 가만히 못 보는 초췌한 여자.`,
+  `너 말고 다른 연애(2026) — 이미도의 대학 동기로, 포기하지 않고 꿈을 좇아 성공한 신인 감독.
+유부녀 킬러(2026) — 범죄 피해의 아픔을 지녔지만 사적 복수 대신 법적 심판을 믿으며 킬러 ‘킹피셔’를 추적하는 형사
+취사병 전설이 되다(2026) — 고급 입맛과 강한 자의식을 지닌 중대장으로, 원하는 것을 얻기 위해 병사들을 제멋대로 부리는 대위.
+사냥개들 시즌2(2026) — 건우와 함께 돈과 폭력이 지배하는 글로벌 불법 복싱 리그에 맞서 싸우는 복서.
+월간남친(2026) — 가상 연애 서비스 속에서 진지하면서도 능청스러운 모습으로 로맨틱한 상황을 만들어내는 소방관.`
+];
 
 function message(text) {
   $("input-message").textContent = text;
@@ -263,7 +283,14 @@ koreanOnly.addEventListener("change", () => {
     message("바뀐 옵션으로 배역 추천을 다시 받아보세요.");
   }
 });
-$("example-button").addEventListener("click", () => { input.value = example; input.focus(); });
+exampleButton.addEventListener("click", () => {
+  const availableExamples = filmographyExamples.filter((example) => example !== lastFilmographyExample);
+  lastFilmographyExample = availableExamples[Math.floor(Math.random() * availableExamples.length)];
+  input.value = lastFilmographyExample;
+  exampleButton.textContent = "다른 예시 불러오기";
+  message("");
+  input.focus();
+});
 $("clear-filmography").addEventListener("click", () => {
   input.value = "";
   message("");
@@ -525,6 +552,8 @@ $("restart").addEventListener("click", () => {
   consent.checked = false;
   syncPhotoControls();
   input.value = "";
+  lastFilmographyExample = undefined;
+  exampleButton.textContent = "예시 불러오기";
   $("photo-checklist").classList.remove("hidden");
   $("results").classList.add("hidden");
   $("input-view").classList.remove("hidden");
