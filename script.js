@@ -47,11 +47,11 @@ let preparing = false;
 let filmographyTimer;
 const recommendationLoadingDuration = 3000;
 
-const example = `그곳에 있었다(2026) - 고등학생 시절 무면허 음주 뺑소니 사건의 범인. 그러고 성인이 되어서 본인의 부모님과 약혼녀를 뺑소니로 잃고 기억 수사를 의뢰한 남자.
-마지막 공연(2026) - 현실에 부딪혀 음악을 관두기 전 마지막 공연을 하는 무명 가수. 소심하고 답답한 성격.
-뒤를 돌아보지 마오(2026)  - 뮤지컬배우를 꿈꾸지만, 현실과 꿈 사이에서 방황하는 청년.
-부제(2026) - 같은 대학에 예비 1번을 받은 연인에게 온 추가 합격 전화를 예비 2번인 본인이 타이밍 좋게 대신 받아 등록을 포기시킴. 그 와중에 혼자 대학에 가서 바람까지 피고 연인에게 이별을 고한 뒤, 세월이 지난 후 연인에게 다시 추억을 떠올리며 편지를 쓰지만 반송 당함.
-My Crush(2026) - 여주인공이 짝사랑하는 남자. 여자의 반응이 귀여워서 계속 괜히 모르는 척 함.`;
+const example = `100일의 거짓말(2026) — 경성 최고의 소매치기로, 독립군과 거래한 뒤 신분을 위장해 조선총독부에 잠입하는 인물.
+부활남: 더 레드(2026) — 특별한 능력을 지닌 미스터리한 인물로, 더 큰 이야기의 존재를 암시하며 등장한다.
+친애하는 X(2025) — 불행한 과거에서 벗어나 정상에 오르기 위해 가면을 쓰고 주변 사람들을 이용하는 배우.
+닭강정(2024) — 아버지의 회사에 들렀다가 의문의 기계에 들어가 닭강정으로 변해 버리는 딸.
+마이 데몬(2023–2024) — 냉철한 재벌 상속녀로, 한순간 능력을 잃은 악마 정구원과 계약 결혼을 하게 되는 인물.`;
 
 function message(text) {
   $("input-message").textContent = text;
@@ -115,10 +115,12 @@ function renderCards(cards, speech) {
 
 function readFilmography(text) {
   const entries = text.normalize("NFC").split(/\n+/).map((line) => {
-    const parts = line.split(/\s*[—–:]\s*|\s+-\s+/);
-    return parts.length > 1
-      ? { title: parts[0].trim(), description: parts.slice(1).join(" ").trim() }
-      : { title: "", description: line.trim() };
+    const separator = line.match(/\s+[—–-]\s+/) ?? line.match(/\s*[—–:]\s*/);
+    if (!separator) return { title: "", description: line.trim() };
+    return {
+      title: line.slice(0, separator.index).trim(),
+      description: line.slice(separator.index + separator[0].length).trim()
+    };
   }).filter(({ description }) => description);
 
   const candidates = koreanOnly.checked ? roles.filter((role) => role.country === "KR") : roles;
