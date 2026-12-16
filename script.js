@@ -96,8 +96,12 @@ function renderCards(cards, speech) {
     dialogue.append(element("span", "대사"), excerpt);
     if (label) article.append(element("span", label, "role-type"));
     const heading = element("div", "", "role-heading");
-    heading.append(element("h3", role.role),
-      element("p", [`《${role.work}》`, role.kind, role.genre].join(" · "), "role-genre"));
+    const title = element("h3", role.role);
+    if (role.actor) {
+      const credit = role.production ? `${role.actor} · ${role.production}` : `${role.actor} 배우`;
+      title.append(" ", element("span", credit, "role-actor"));
+    }
+    heading.append(title, element("p", [`《${role.work}》`, role.kind, role.genre].join(" · "), "role-genre"));
     const basis = element("p", "", "role-basis");
     if (intro) basis.append(element("strong", intro));
     reasonLines.forEach((line, index) => {
