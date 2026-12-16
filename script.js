@@ -477,7 +477,9 @@ function demoPhotoRecommendation() {
   const features = demoFeatureOptions
     .filter((_, index) => index !== hiddenOption)
     .map((options) => options[Math.floor(Math.random() * options.length)]);
-  return { id: examples[Math.floor(Math.random() * examples.length)], features };
+  const index = Math.floor(Math.random() * examples.length);
+  const contrastIndex = (index + 1 + Math.floor(Math.random() * (examples.length - 1))) % examples.length;
+  return { id: examples[index], contrast: { id: examples[contrastIndex] }, features };
 }
 
 $("photo-form").addEventListener("submit", async (event) => {
@@ -517,13 +519,24 @@ $("photo-form").addEventListener("submit", async (event) => {
       }
     }
     const role = roles.find((candidate) => candidate.id === data.id);
-    if (!role || !Array.isArray(data.features) || !data.features.length) throw new Error("empty results");
+    const contrast = roles.find((candidate) => candidate.id === data.contrast?.id);
+    if (!role || !contrast || role.id === contrast.id || !Array.isArray(data.features) || !data.features.length) {
+      throw new Error("empty results");
+    }
     const cards = [{
-      role,
+      role, label: "관상에 어울리는...",
       intro: photoDemo
         ? `추천 배역은 《${role.work}》의 ${role.role}!`
         : `사진의 ‘${data.anchor}’에서 떠올린 배역은 《${role.work}》의 ${role.role}!`,
       reasonLines: photoDemo ? [role.exercise] : [`연출 포인트는 ${role.look}이에요.`, role.exercise]
+    }, {
+      role: contrast, label: "진~짜 안 어울리는...",
+      intro: `반전으로 도전할 배역은 《${contrast.work}》의 ${contrast.role}!`,
+      reasonLines: photoDemo ? [contrast.exercise] : [
+        `사진 속 ‘${data.contrast.anchor}’에서 느껴지는 분위기를 바꿔 연기해 보세요.`,
+        `연출 포인트는 ${contrast.look}이에요.`,
+        contrast.exercise
+      ]
     }];
     const remaining = loadingUntil - performance.now();
     if (remaining > 0) await new Promise((resolve) => setTimeout(resolve, remaining));
