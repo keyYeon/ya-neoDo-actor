@@ -113,6 +113,13 @@ function renderCards(cards, speech) {
   $("results-title").focus();
 }
 
+function pickTiedMatch(ranked, compare) {
+  const [first] = ranked;
+  if (!first) return undefined;
+  const tied = ranked.filter((match) => compare(match, first) === 0);
+  return tied.length > 1 ? tied[Math.floor(Math.random() * tied.length)] : first;
+}
+
 function readFilmography(text) {
   const entries = text.normalize("NFC").split(/\n+/).map((line) => {
     const separator = line.match(/\s+[—–-]\s+/) ?? line.match(/\s*[—–:]\s*/);
@@ -124,19 +131,22 @@ function readFilmography(text) {
   }).filter(({ description }) => description);
 
   const candidates = koreanOnly.checked ? roles.filter((role) => role.country === "KR") : roles;
+  const compareSimilarity = (a, b) => b.score - a.score;
   const ranked = candidates.map((role) => {
     const matches = role.tags.map((tag) => entries.filter(({ description }) => description.includes(tag)))
       .filter((matchedEntries) => matchedEntries.length)
       .sort((a, b) => b.length - a.length);
     return { role, matches, score: matches.reduce((sum, matchedEntries) => sum + matchedEntries.length ** 2, 0) };
-  }).sort((a, b) => b.score - a.score);
+  }).sort(compareSimilarity);
 
-  const similar = ranked[0];
-  if (!similar?.score) return [];
-  const contrast = ranked
+  if (!ranked[0]?.score) return [];
+  const similar = pickTiedMatch(ranked, compareSimilarity);
+  const compareContrast = (a, b) => a.score - b.score ||
+    Number(a.role.kind === similar.role.kind) - Number(b.role.kind === similar.role.kind);
+  const contrastCandidates = ranked
     .filter(({ role }) => role.id !== similar.role.id && role.tone !== similar.role.tone)
-    .sort((a, b) => a.score - b.score ||
-      Number(a.role.kind === similar.role.kind) - Number(b.role.kind === similar.role.kind))[0];
+    .sort(compareContrast);
+  const contrast = pickTiedMatch(contrastCandidates, compareContrast);
   const titles = [...new Set(similar.matches.slice(0, 3).flat().map(({ title }) => title).filter(Boolean))];
   const sourceWorks = titles.map((title) => `《${title}》`).join(", ");
   const reason = sourceWorks
