@@ -426,6 +426,8 @@ const photoErrors = {
   unconfigured: "사진 분석 서버의 설정이 필요해요. README의 ‘사진 체험 연결하기’를 확인해 주세요.",
   quota: "전시 사진 요청 한도에 도달했어요. 필모그래피 모드를 이용해 주세요.",
   busy: "사진 요청이 몰렸어요. 잠시 후 다시 시도해 주세요.",
+  analysis_unavailable: "사진 분석 서비스에서 결과를 받지 못했어요. 잠시 뒤 다시 시도해 주세요.",
+  analysis_timeout: "사진 분석 응답을 기다리는 시간이 초과됐어요. 잠시 뒤 다시 시도해 주세요.",
   unclear: "사진에서 장면 단서를 찾기 어려워요. 본인만 선명하게 보이도록 다시 찍어 주세요.",
   invalid: "사진을 보낼 수 없어요. 사진을 다시 선택해 주세요."
 };
@@ -533,7 +535,9 @@ $("photo-form").addEventListener("submit", async (event) => {
       role: contrast, label: "진~짜 안 어울리는...",
       intro: `반전으로 도전할 배역은 《${contrast.work}》의 ${contrast.role}!`,
       reasonLines: photoDemo ? [contrast.exercise] : [
-        `사진 속 ‘${data.contrast.anchor}’에서 느껴지는 분위기를 바꿔 연기해 보세요.`,
+        data.contrast.anchor
+          ? `사진 속 ‘${data.contrast.anchor}’에서 느껴지는 분위기를 바꿔 연기해 보세요.`
+          : "첫 추천과 다른 연기 톤에 도전해 보세요.",
         `연출 포인트는 ${contrast.look}이에요.`,
         contrast.exercise
       ]
