@@ -3,6 +3,7 @@ import { roles } from "./lib/roles.mjs";
 const $ = (id) => document.getElementById(id);
 const input = $("filmography");
 const exampleButton = $("example-button");
+const restartButton = $("restart");
 const koreanOnly = $("korean-only");
 const consent = $("photo-consent");
 const camera = $("camera");
@@ -101,6 +102,8 @@ const reactionPhotos = [
 ];
 
 function renderCards(cards, speech) {
+  const restartPosition = mode === "text" ? ".result-aside" : ".results-heading";
+  document.querySelector(restartPosition).append(restartButton);
   $("result-reaction").src = reactionPhotos[Math.floor(Math.random() * reactionPhotos.length)];
   const speechBubble = $("result-speech");
   speechBubble.textContent = speech;
@@ -546,7 +549,7 @@ $("photo-form").addEventListener("submit", async (event) => {
   }
 });
 
-$("restart").addEventListener("click", () => {
+restartButton.addEventListener("click", () => {
   clearPhoto();
   koreanOnly.checked = false;
   consent.checked = false;
